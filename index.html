@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threads Daily Joke Trainer</title>
+    <style>
+        :root {
+            --bg-color: #101010;
+            --card-bg: #181818;
+            --text-primary: #F3F5F7;
+            --text-secondary: #777777;
+            --accent-color: #0095f6;
+            --border-color: #333333;
+            --hover-bg: #222222;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        /* Layout */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Section Styling */
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
+        }
+
+        .news-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .news-card:hover {
+            border-color: var(--text-secondary);
+            transform: translateY(-2px);
+        }
+
+        .news-tag {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .news-headline {
+            font-size: 0.95rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        /* Framework Accordion */
+        .framework-box {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .framework-step {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .framework-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .step-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Workshop Area */
+        .workshop-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .workshop-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .btn {
+            background-color: var(--text-primary);
+            color: var(--bg-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            margin-top: 10px;
+        }
+
+        /* Live Preview Card (Threads Style) */
+        .preview-area {
+            background-color: #000; /* Pure black for contrast in preview */
+            border: 1px solid var(--border-color);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .thread-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background-color: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .username {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .timestamp {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-left: 5px;
+        }
+
+        .thread-content {
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            white-space: pre-wrap; /* Preserves line breaks */
+        }
+
+        .thread-icons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .icon {
+            color: var(--text-primary);
+            opacity: 0.8;
+            cursor: pointer;
+        }
+        
+        .icon:hover {
+            opacity: 1;
+        }
+
+        /* SVG Icons */
+        .threads-logo-svg {
+            fill: var(--text-primary);
+            width: 32px;
+            height: 32px;
+        }
+
+        /* Utilities */
+        .hidden { display: none; }
+        
+        .tips-bubble {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+            border-left: 3px solid var(--accent-color);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <svg class="threads-logo-svg" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><path d="M141.537 88.9883C140.71 88.5919 139.87 88.2104 139.019 87.8451C137.537 60.5382 122.616 44.905 97.5619 44.745C97.4484 44.7443 97.3355 44.7443 97.222 44.7443C82.3585 44.7443 69.0705 51.7548 59.1182 63.4358C45.0623 79.9357 40.3543 105.665 54.3654 125.132C65.6074 140.75 84.8858 145.18 97.2012 145.18C106.688 145.18 118.005 142.661 125.861 135.265C129.293 132.035 131.815 128.304 133.546 124.153C136.657 125.553 139.931 126.68 143.347 127.465C138.802 144.359 125.471 161.735 97.2045 161.735C57.2717 161.735 32.5598 133.407 32.5598 94.6295C32.5598 55.8517 59.4566 28 97.4132 28C133.55 28 156.961 53.6685 158.818 84.4538C159.464 95.1459 158.079 107.035 152.016 117.998C143.268 133.815 127.521 139.542 113.844 139.542C101.839 139.542 91.071 133.645 91.071 116.691C91.071 97.3064 108.312 87.8368 123.699 87.8368C127.35 87.8368 130.638 88.0801 133.725 88.5411C133.192 78.4908 125.723 68.6185 112.558 68.6185C102.738 68.6185 95.1382 74.5503 91.6443 81.5751C85.8329 80.0905 80.2096 82.5127 76.545 86.815C73.4931 90.3976 71.95 95.0938 71.95 99.8887C71.95 111.454 81.1852 117.803 91.9582 117.803C105.746 117.803 118.427 109.833 118.427 94.219C118.427 82.0185 106.377 72.8242 84.775 72.8242C67.7533 72.8242 53.0769 82.8051 53.0769 103.546C53.0769 126.974 69.3101 143.425 97.5852 143.425C118.498 143.425 130.707 136.214 137.607 129.721C137.388 130.245 137.155 130.76 136.908 131.266C131.94 141.444 121.238 153.99 97.2045 153.99C79.8055 153.99 64.9332 143.208 64.9332 113.856C64.9332 79.5447 82.7226 52.4893 97.222 52.4893C114.546 52.4893 126.242 63.8157 127.322 83.219C128.275 100.324 120.258 116.691 113.844 116.691C109.912 116.691 107.038 113.433 107.038 108.762C107.038 102.269 111.755 95.8427 123.018 95.8427C126.336 95.8427 129.416 96.5353 132.181 97.777C132.894 93.3039 133.409 88.9482 133.725 84.6953C132.091 84.2885 130.411 84.08 128.692 84.08C110.198 84.08 97.6698 94.4883 97.6698 111.956C97.6698 124.417 106.275 131.797 113.844 131.797C128.182 131.797 141.674 120.276 142.709 97.4705C143.238 85.8338 141.722 73.1906 137.962 64.2118C134.483 55.9038 125.719 46.2247 107.747 46.2247C78.4735 46.2247 55.6293 72.8858 55.6293 103.546C55.6293 126.797 68.6478 140.871 84.775 140.871C103.953 140.871 115.875 129.305 115.875 116.691C115.875 108.675 110.867 103.593 103.548 103.593C96.7619 103.593 92.5117 108.309 92.5117 114.743C92.5117 121.785 97.4362 126.733 103.548 126.733C108.612 126.733 112.564 123.635 114.282 118.843C115.013 116.798 115.385 114.654 115.385 112.483C115.385 106.671 113.435 101.442 110.05 97.0952C102.046 89.2785 91.5642 86.815 84.775 86.815C67.636 86.815 54.8983 97.2891 54.8983 111.956C54.8983 125.684 65.6558 136.214 80.5282 136.214C93.4345 136.214 103.262 128.847 107.822 121.365C106.828 124.945 105.183 128.243 102.946 131.089C97.1006 138.514 88.6288 143.425 78.4908 143.425C54.6728 143.425 38.3121 123.279 38.3121 94.6295C38.3121 61.2788 59.9822 35.7447 97.4132 35.7447C122.956 35.7447 139.773 47.962 146.107 67.5702C149.378 75.3785 150.841 85.8754 150.457 96.8407C150.21 103.881 149.196 110.662 147.505 116.928C145.418 124.664 141.597 131.547 136.377 137.067C125.541 148.514 110.274 152.935 97.2012 152.935C78.4706 152.935 60.1012 143.791 50.8741 127.377C40.0638 108.136 43.612 80.8258 59.7042 61.4687C71.3535 47.4568 87.8938 36.9957 107.038 36.9957C107.151 36.9957 107.264 36.9957 107.377 36.9964C135.532 37.1564 151.722 56.4013 151.722 84.4538C151.722 85.9863 151.658 87.5027 151.532 88.9958C152.385 89.3908 153.226 89.7745 154.078 90.1388C156.427 91.1399 158.745 91.9904 161.018 92.7003C161.328 89.9691 161.545 87.218 161.545 84.4538C161.545 44.5778 126.985 14.5028 87.0504 14.5028C47.1157 14.5028 12.5557 44.5778 12.5557 84.4538C12.5557 124.33 47.1157 154.405 87.0504 154.405C108.995 154.405 128.608 145.26 142.062 130.82C143.208 129.593 144.316 128.329 145.385 127.028C143.606 126.621 141.879 126.046 140.21 125.334Z" /></svg>
+                <h1>Joke Trainer</h1>
+            </div>
+            <div class="subtitle" id="date-display">Friday, February 6, 2026 • Paris, France</div>
+        </header>
+
+        <!-- News Feed -->
+        <section>
+            <h2>🇫🇷 Today's Top 10 Themes</h2>
+            <div class="news-grid" id="news-grid">
+                <!-- Javascript will populate this -->
+            </div>
+        </section>
+
+        <!-- Framework -->
+        <section>
+            <h2>🧠 The Framework</h2>
+            <div class="framework-box">
+                <div class="framework-step">
+                    <div class="step-title">1. The Hook (Context)</div>
+                    <div class="step-desc">Start with what everyone is thinking but not saying. The relatable pain point.</div>
+                </div>
+                <div class="framework-step">
+                    <div class="step-title">2. The Pivot (Truth/Twist)</div>
+                    <div class="step-desc">Take the context and misdirect. Use exaggeration or literal interpretation.</div>
+                </div>
+                <div class="framework-step">
+                    <div class="step-title">3. The Format</div>
+                    <div class="step-desc">Short sentences. Line breaks for timing. Lowercase for "casual" vibe.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workshop -->
+        <section>
+            <h2>✍️ The Workshop</h2>
+            <div class="workshop-container">
+                
+                <!-- Input Side -->
+                <div class="input-side">
+                    <div class="input-group">
+                        <label>Topic / Headline</label>
+                        <input type="text" id="topic-input" placeholder="Select a news item above..." readonly>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>The Angle (Setup)</label>
+                        <textarea id="setup-input" rows="2" placeholder="e.g., Paris weather is officially just 'gray' now..."></textarea>
+                    </div>
+
+                    <div class="input-group">
+                        <label>The Twist (Punchline)</label>
+                        <textarea id="punchline-input" rows="2" placeholder="e.g., At this point, the sun is just a rumor started by tourists."></textarea>
+                    </div>
+
+                    <button class="btn" onclick="copyToClipboard()">Copy to Clipboard</button>
+                    <div class="tips-bubble hidden" id="tips-bubble"></div>
+                </div>
+
+                <!-- Preview Side -->
+                <div class="preview-area">
+                    <div class="thread-header">
+                        <div class="user-info">
+                            <div class="avatar">👻</div>
+                            <div class="username">user_name</div>
+                            <div class="timestamp">2m</div>
+                        </div>
+                        <div style="font-size: 1.2rem;">...</div>
+                    </div>
+                    <div class="thread-content" id="preview-content">
+                        Select a topic to start writing...
+                    </div>
+                    <div class="thread-icons">
+                        <span class="icon">♡</span>
+                        <span class="icon">💬</span>
+                        <span class="icon">⇄</span>
+                        <span class="icon">✈️</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <footer style="text-align: center; color: var(--text-secondary); font-size: 0.8rem; margin-top: 50px;">
+            Daily Joke Trainer • Feb 2026 Edition
+        </footer>
+
+    </div>
+
+    <script>
+        // Data for Feb 6, 2026
+        const newsData = [
+            {
+                id: 1,
+                tag: "Local News",
+                headline: "Interpol expanding HQ in Lyon",
+                setup: "Interpol is adding a new wing to their Lyon HQ.",
+                punchline: "Finally, enough space to investigate who puts cream in Carbonara.",
+                tip: "Use 'Local Pride' vs 'Global Crimes' contrast."
+            },
+            {
+                id: 2,
+                tag: "Weather",
+                headline: "Paris Forecast: 11°C & Rain (Again)",
+                setup: "Paris weather is currently '50 Shades of Gray'.",
+                punchline: "I'm starting to think the sun is just a paid actor.",
+                tip: "Weather is the safest universal shared experience."
+            },
+            {
+                id: 3,
+                tag: "Tech",
+                headline: "SNCF testing solar panels on tracks",
+                setup: "SNCF is putting solar panels between train rails.",
+                punchline: "Great, now the delays will be 'sustainable'.",
+                tip: "Combine high-tech solutions with low-tech complaints (delays)."
+            },
+            {
+                id: 4,
+                tag: "Diplomacy",
+                headline: "French FM visits Damascus",
+                setup: "The French Foreign Minister is in Syria.",
+                punchline: "Checking if the rent is cheaper there than in the 11th arrondissement.",
+                tip: "Juxtapose serious geopolitics with mundane life problems."
+            },
+            {
+                id: 5,
+                tag: "Fashion",
+                headline: "Fashion Week: The 'Invisible' Fabric",
+                setup: "Fashion week just ended and the trend is 'sheer'.",
+                punchline: "I've been wearing the Emperor's New Clothes for years, where's my runway show?",
+                tip: "Mock high-status trends by lowering your own status."
+            },
+            {
+                id: 6,
+                tag: "Sports",
+                headline: "France vs England Rugby Hype",
+                setup: "Le Crunch is coming up next month.",
+                punchline: "The only time I enjoy seeing the English in Paris is when we're beating them at rugby.",
+                tip: "Friendly national rivalry always works."
+            },
+            {
+                id: 7,
+                tag: "Economy",
+                headline: "Baguette prices stable, Croissants up 5%",
+                setup: "Croissant prices are rising again.",
+                punchline: "My financial advisor just told me to invest in butter.",
+                tip: "Treat small things (pastries) like big things (stock market)."
+            },
+            {
+                id: 8,
+                tag: "Social",
+                headline: "EU 'Right to Disconnect' Debate",
+                setup: "EU wants a 'Right to Disconnect' law.",
+                punchline: "Does this apply to my family group chat? Please say yes.",
+                tip: "Apply corporate laws to personal life."
+            },
+            {
+                id: 9,
+                tag: "Lifestyle",
+                headline: "Winter Sales (Soldes) Ending",
+                setup: "Winter sales are officially over.",
+                punchline: "I saved 100% by staying home and buying nothing.",
+                tip: "Girl math / Boy math logic."
+            },
+            {
+                id: 10,
+                tag: "Culture",
+                headline: "New 'Emily in Paris' filming disrupts traffic",
+                setup: "They're filming Emily in Paris Season 6.",
+                punchline: "The most unrealistic part is still her commute time.",
+                tip: "TV tropes vs Reality."
+            }
+        ];
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            const grid = document.getElementById('news-grid');
+            
+            newsData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.onclick = () => selectTopic(item.id);
+                card.innerHTML = `
+                    <span class="news-tag">${item.tag}</span>
+                    <div class="news-headline">${item.headline}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Set Inputs listeners
+            document.getElementById('setup-input').addEventListener('input', updatePreview);
+            document.getElementById('punchline-input').addEventListener('input', updatePreview);
+        });
+
+        let currentTip = "";
+
+        function selectTopic(id) {
+            const item = newsData.find(x => x.id === id);
+            if (!item) return;
+
+            // Fill inputs with starter text (or clear them if you prefer users to write from scratch)
+            document.getElementById('topic-input').value = item.headline;
+            document.getElementById('setup-input').value = item.setup;
+            document.getElementById('punchline-input').value = item.punchline;
+            
+            // Show tip
+            const tipBubble = document.getElementById('tips-bubble');
+            tipBubble.innerText = "💡 Tip: " + item.tip;
+            tipBubble.classList.remove('hidden');
+
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const setup = document.getElementById('setup-input').value;
+            const punchline = document.getElementById('punchline-input').value;
+            const preview = document.getElementById('preview-content');
+
+            if (!setup && !punchline) {
+                preview.style.color = "#777";
+                preview.innerText = "Select a topic or start typing...";
+            } else {
+                preview.style.color = "#F3F5F7";
+                // Simulate Threads formatting (line breaks)
+                preview.innerHTML = `${setup}<br><br>${punchline}`;
+            }
+        }
+
+        function copyToClipboard() {
+            const setup = document.getElementById('setup-input').value;
+            const punchline = document.getElementById('punchline-input').value;
+            const text = `${setup}\n\n${punchline}`;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy'); // Legacy support
+            document.body.removeChild(textArea);
+
+            const btn = document.querySelector('.btn');
+            const originalText = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => btn.innerText = originalText, 2000);
+        }
+    </script>
+</body>
+</html>
