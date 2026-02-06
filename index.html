@@ -11,6 +11,9 @@
             --text-primary: #F3F5F7;
             --text-secondary: #777777;
             --accent-color: #0095f6;
+            --accent-success: #00d26a;
+            --accent-warning: #ff9800;
+            --accent-danger: #ff4444;
             --border-color: #333333;
             --hover-bg: #222222;
             --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -177,6 +180,57 @@
             border-color: var(--accent-color);
         }
 
+        /* Analysis Panel (Feature 2 & 9) */
+        .analysis-panel {
+            margin-bottom: 20px;
+            background: #141414;
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--text-secondary);
+            width: 0%;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .punch-up-alert {
+            font-size: 0.8rem;
+            color: var(--accent-warning);
+            display: none;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        .highlight-word {
+            background: rgba(255, 152, 0, 0.15);
+            color: #ffb74d;
+            padding: 2px 4px;
+            border-radius: 4px;
+            margin: 0 2px;
+            font-weight: 500;
+        }
+
         .btn {
             background-color: var(--text-primary);
             color: var(--bg-color);
@@ -191,13 +245,6 @@
 
         .btn:hover {
             opacity: 0.9;
-        }
-
-        .btn-secondary {
-            background-color: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            margin-top: 10px;
         }
 
         /* Live Preview Card (Threads Style) */
@@ -346,6 +393,18 @@
                     <div class="input-group">
                         <label>The Twist (Punchline)</label>
                         <textarea id="punchline-input" rows="2" placeholder="e.g., At this point, the sun is just a rumor started by tourists."></textarea>
+                    </div>
+
+                    <!-- Analysis Features -->
+                    <div class="analysis-panel">
+                        <div class="stat-row">
+                            <span id="char-status">Length: 0 chars</span>
+                            <span id="readability-score">Read time: < 1s</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="length-bar"></div>
+                        </div>
+                        <div id="punch-up-alert" class="punch-up-alert"></div>
                     </div>
 
                     <button class="btn" onclick="copyToClipboard()">Copy to Clipboard</button>
@@ -514,11 +573,73 @@
             if (!setup && !punchline) {
                 preview.style.color = "#777";
                 preview.innerText = "Select a topic or start typing...";
+                resetAnalysis();
             } else {
                 preview.style.color = "#F3F5F7";
                 // Simulate Threads formatting (line breaks)
                 preview.innerHTML = `${setup}<br><br>${punchline}`;
+                analyzeText(setup, punchline);
             }
+        }
+
+        function analyzeText(setup, punchline) {
+            const fullText = setup + " " + punchline;
+            const charCount = fullText.length;
+            
+            // --- Feature 9: Char Count & Readability ---
+            
+            // Threads limit is 500, but jokes are best shorter.
+            const sweetSpotMax = 180;
+            const hardLimit = 280;
+            const bar = document.getElementById('length-bar');
+            const status = document.getElementById('char-status');
+            
+            // Calculate percentage based on 280 (tweet length) as the visual guide
+            const percentage = Math.min((charCount / 280) * 100, 100);
+            bar.style.width = percentage + "%";
+            
+            if (charCount < 40) {
+                bar.style.backgroundColor = "var(--text-secondary)"; // Neutral/Short
+                status.innerText = `Length: ${charCount} (Short)`;
+            } else if (charCount <= sweetSpotMax) {
+                bar.style.backgroundColor = "var(--accent-success)"; // Green/Good
+                status.innerText = `Length: ${charCount} (Optimal)`;
+            } else {
+                bar.style.backgroundColor = "var(--accent-danger)"; // Red/Long
+                status.innerText = `Length: ${charCount} (Long)`;
+            }
+
+            // Readability: Approx 3.3 words per second (avg silent reading speed)
+            const words = fullText.trim().split(/\s+/).filter(w => w.length > 0);
+            const wordCount = words.length;
+            const readTime = Math.ceil(wordCount / 3.3);
+            document.getElementById('readability-score').innerText = `Read time: ~${readTime}s`;
+
+            // --- Feature 2: Punch-Up Highlighter ---
+            
+            const weakWords = ['really', 'very', 'literally', 'just', 'actually', 'basically', 'honestly', 'kinda', 'sort of', 'stuff', 'things', 'obviously'];
+            const foundWeak = weakWords.filter(word => {
+                const regex = new RegExp(`\\b${word}\\b`, 'i');
+                return regex.test(fullText);
+            });
+
+            const alertBox = document.getElementById('punch-up-alert');
+            if (foundWeak.length > 0) {
+                alertBox.style.display = 'block';
+                // Remove duplicates
+                const uniqueWeak = [...new Set(foundWeak)];
+                const wordList = uniqueWeak.map(w => `<span class="highlight-word">${w}</span>`).join('');
+                alertBox.innerHTML = `⚠️ <b>Punch-Up:</b> Try removing these filler words for more impact: ${wordList}`;
+            } else {
+                alertBox.style.display = 'none';
+            }
+        }
+
+        function resetAnalysis() {
+            document.getElementById('length-bar').style.width = "0%";
+            document.getElementById('char-status').innerText = "Length: 0 chars";
+            document.getElementById('readability-score').innerText = "Read time: < 1s";
+            document.getElementById('punch-up-alert').style.display = 'none';
         }
 
         function copyToClipboard() {
